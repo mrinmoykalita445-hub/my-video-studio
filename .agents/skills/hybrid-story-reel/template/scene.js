@@ -74,6 +74,80 @@ function lerpVec3(a, b, t) {
   ];
 }
 
+function createSignMesh(width, height, drawFn) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = Math.max(128, Math.round((512 * height) / width));
+  const ctx = canvas.getContext("2d");
+  drawFn(ctx, canvas.width, canvas.height);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(width, height),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+  );
+}
+
+function createSlotMachine(gradientMap, bodyColor, accentColor, x, z, rotY = 0) {
+  const g = new THREE.Group();
+  // Base pedestal
+  const base = createCelMesh(new THREE.BoxGeometry(0.95, 0.9, 0.78), 0x3b2c2a, gradientMap, 1.04);
+  base.position.set(0, 0.45, 0);
+  g.add(base);
+  // Cabinet body
+  const body = createCelMesh(new THREE.BoxGeometry(0.9, 1.35, 0.72), bodyColor, gradientMap, 1.04);
+  body.position.set(0, 1.5, 0);
+  g.add(body);
+  // Glowing marquee topper
+  const top = createCelMesh(new THREE.BoxGeometry(0.92, 0.36, 0.6), accentColor, gradientMap, 1.05);
+  top.position.set(0, 2.3, 0);
+  g.add(top);
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffd43b })
+  );
+  dome.position.set(0, 2.58, 0);
+  g.add(dome);
+  // Reel window with crisp 7-7-7 artwork
+  const screen = createSignMesh(0.72, 0.46, (ctx, w, h) => {
+    ctx.fillStyle = "#fff8e8";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#1a1614";
+    ctx.lineWidth = 14;
+    ctx.strokeRect(7, 7, w - 14, h - 14);
+    ctx.strokeStyle = "#d9c2a3";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(w / 3, 12); ctx.lineTo(w / 3, h - 12);
+    ctx.moveTo((2 * w) / 3, 12); ctx.lineTo((2 * w) / 3, h - 12);
+    ctx.stroke();
+    ctx.fillStyle = "#d64545";
+    ctx.font = "900 128px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("7", w / 6, h / 2 + 6);
+    ctx.fillStyle = "#e6a11c";
+    ctx.fillText("7", w / 2, h / 2 + 6);
+    ctx.fillStyle = "#d64545";
+    ctx.fillText("7", (5 * w) / 6, h / 2 + 6);
+  });
+  screen.position.set(0, 1.62, 0.38);
+  g.add(screen);
+  // Lever arm
+  const lever = createCelMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.65, 8), 0xd8c3a5, gradientMap, 1.15);
+  lever.position.set(0.55, 1.65, 0.05);
+  lever.rotation.z = -0.22;
+  g.add(lever);
+  const knob = createCelMesh(new THREE.SphereGeometry(0.095, 10, 10), 0xd64545, gradientMap, 1.1);
+  knob.position.set(0.64, 1.98, 0.05);
+  g.add(knob);
+
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+  return g;
+}
+
 /**
  * Build stylized cel-shaded 3D environments with warm lighting and depth layers.
  */
@@ -82,7 +156,341 @@ function buildEnvironment(name, gradientMap) {
   let bgHex = 0xf4d8b8;
   let fogHex = 0xefd0ae;
 
-  if (name === "sunset_street") {
+  if (name === "casino_lobby") {
+    bgHex = 0x3b211e;
+    fogHex = 0x452621;
+
+    // Warm wood & plush crimson carpet runner
+    const floor = createCelMesh(new THREE.BoxGeometry(22, 0.4, 24), 0x5c362c, gradientMap, 1.005);
+    floor.position.set(0, -0.2, -3);
+    group.add(floor);
+    const carpet = createCelMesh(new THREE.BoxGeometry(3.2, 0.06, 20), 0xb83834, gradientMap, 1.01);
+    carpet.position.set(0, 0.03, -3);
+    group.add(carpet);
+    const trimL = createCelMesh(new THREE.BoxGeometry(0.18, 0.07, 20), 0xf2c14e, gradientMap, 1.02);
+    trimL.position.set(-1.55, 0.035, -3);
+    group.add(trimL);
+    const trimR = trimL.clone();
+    trimR.position.x = 1.55;
+    group.add(trimR);
+
+    // Rich warm back wall with NO windows
+    const wall = createCelMesh(new THREE.BoxGeometry(22, 12, 0.5), 0x6e3a30, gradientMap, 1.005);
+    wall.position.set(0, 5.8, -7.8);
+    group.add(wall);
+    const wainscot = createCelMesh(new THREE.BoxGeometry(22, 1.8, 0.65), 0x472520, gradientMap, 1.005);
+    wainscot.position.set(0, 0.9, -7.7);
+    group.add(wainscot);
+
+    // Golden arched columns
+    [-3.4, -1.75, 1.75, 3.4].forEach((x, idx) => {
+      const col = createCelMesh(new THREE.CylinderGeometry(0.32, 0.36, 7.6, 12), 0xd9a152, gradientMap, 1.04);
+      col.position.set(x, 3.8, idx % 3 === 0 ? -5.6 : -6.9);
+      group.add(col);
+    });
+
+    // Iconic empty dashed clock circle on back wall (NO hands, NO numbers!)
+    const noClock = createSignMesh(2.2, 2.2, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#4d2722";
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, w * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd43b";
+      ctx.lineWidth = 18;
+      ctx.setLineDash([28, 22]);
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, w * 0.42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#ffd43b";
+      ctx.font = "900 180px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("?", w / 2, h / 2 + 12);
+    });
+    noClock.position.set(0, 4.55, -7.45);
+    group.add(noClock);
+
+    // Hanging warm chandelier glow spheres
+    [[-1.6, 5.2, -3.5], [1.6, 5.0, -3.5], [0, 5.5, -5.2]].forEach(([x, y, z]) => {
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 14, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffe49e })
+      );
+      lamp.position.set(x, y, z);
+      group.add(lamp);
+    });
+
+    // Foreground velvet stanchion posts for parallax
+    [-1.85, 1.85].forEach((x) => {
+      const post = createCelMesh(new THREE.CylinderGeometry(0.06, 0.08, 1.25, 10), 0xe6b54a, gradientMap, 1.09);
+      post.position.set(x, 0.62, 1.5);
+      group.add(post);
+      const ball = createCelMesh(new THREE.SphereGeometry(0.11, 10, 10), 0xe6b54a, gradientMap, 1.08);
+      ball.position.set(x, 1.3, 1.5);
+      group.add(ball);
+    });
+  } else if (name === "velvet_hall") {
+    bgHex = 0x2d171c;
+    fogHex = 0x3b1c22;
+
+    const floor = createCelMesh(new THREE.BoxGeometry(22, 0.4, 24), 0x452024, gradientMap, 1.005);
+    floor.position.set(0, -0.2, -3);
+    group.add(floor);
+    const backWall = createCelMesh(new THREE.BoxGeometry(22, 12, 0.5), 0x5c2329, gradientMap, 1.005);
+    backWall.position.set(0, 5.8, -8.2);
+    group.add(backWall);
+
+    // Tall warm amber light pillars framing center hero
+    [-3.1, -1.65, 1.65, 3.1].forEach((x, idx) => {
+      const p = createCelMesh(
+        new THREE.BoxGeometry(0.62, 8.4, 0.62),
+        idx % 2 === 0 ? 0x853235 : 0xb0543a,
+        gradientMap,
+        1.035
+      );
+      p.position.set(x, 4.2, -6.4 + (idx % 2) * 0.9);
+      group.add(p);
+    });
+
+    // Warm halo disc cleanly centered above floor behind character
+    const halo = new THREE.Mesh(
+      new THREE.CircleGeometry(1.75, 32),
+      new THREE.MeshBasicMaterial({ color: 0xf4a65a, transparent: true, opacity: 0.28 })
+    );
+    halo.position.set(0, 2.95, -5.0);
+    group.add(halo);
+
+    // Stylized floating poker chips in background (soft under DoF)
+    const chipSpecs = [
+      [-1.35, 3.85, -4.0, 0xd94e45, 0.42],
+      [1.45, 3.15, -4.3, 0xffd43b, 0.36],
+      [-0.95, 4.55, -4.8, 0x3b7ca5, 0.32],
+      [1.1, 4.35, -3.7, 0xd94e45, 0.44],
+    ];
+    chipSpecs.forEach(([x, y, z, col, rad], i) => {
+      const chip = createCelMesh(new THREE.CylinderGeometry(rad, rad, 0.12, 20), col, gradientMap, 1.05);
+      chip.rotation.x = Math.PI * 0.42;
+      chip.rotation.z = i * 0.65 - 0.5;
+      chip.position.set(x, y, z);
+      group.add(chip);
+    });
+  } else if (name === "casino_floor") {
+    bgHex = 0x3a241f;
+    fogHex = 0x472922;
+
+    const floor = createCelMesh(new THREE.BoxGeometry(24, 0.4, 26), 0x8a3430, gradientMap, 1.005);
+    floor.position.set(0, -0.2, -4);
+    group.add(floor);
+    const backWall = createCelMesh(new THREE.BoxGeometry(24, 12, 0.5), 0x4f2c27, gradientMap, 1.005);
+    backWall.position.set(0, 5.8, -9.2);
+    group.add(backWall);
+
+    // Two diagonal rows of cel-shaded slot machines framing depth
+    const bodies = [0xd65a4f, 0xe89c3c, 0x3f7a8c, 0xc44b62];
+    const accents = [0xffd43b, 0xffe49e, 0xf29f6d, 0xffd43b];
+    for (let i = 0; i < 4; i++) {
+      const z = -2.4 - i * 1.65;
+      group.add(createSlotMachine(gradientMap, bodies[i % 4], accents[i % 4], -2.05 - i * 0.25, z, 0.55));
+      group.add(createSlotMachine(gradientMap, bodies[(i + 2) % 4], accents[(i + 1) % 4], 2.05 + i * 0.25, z, -0.55));
+    }
+
+    // Warm overhead globe lights
+    for (let i = 0; i < 3; i++) {
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffe296 })
+      );
+      bulb.position.set(0, 5.1, -2.5 - i * 2.4);
+      group.add(bulb);
+    }
+  } else if (name === "blackout_window") {
+    bgHex = 0x362426;
+    fogHex = 0x422b2e;
+
+    const floor = createCelMesh(new THREE.BoxGeometry(20, 0.4, 20), 0x5c3c2e, gradientMap, 1.005);
+    floor.position.set(0, -0.2, -3);
+    group.add(floor);
+    const wall = createCelMesh(new THREE.BoxGeometry(20, 12, 0.5), 0x6b453c, gradientMap, 1.005);
+    wall.position.set(0, 5.8, -6.8);
+    group.add(wall);
+
+    // Tall sealed "window" completely covered by heavy dark velvet curtains
+    const frame = createCelMesh(new THREE.BoxGeometry(4.2, 5.8, 0.25), 0xd9a152, gradientMap, 1.03);
+    frame.position.set(0, 3.6, -6.5);
+    group.add(frame);
+    const darkGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.7, 5.3),
+      new THREE.MeshBasicMaterial({ color: 0x24191e })
+    );
+    darkGlass.position.set(0, 3.6, -6.34);
+    group.add(darkGlass);
+
+    // Split day/night glyph crossed out clearly between the parted blackout drapes
+    const dayNight = createSignMesh(1.9, 1.25, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#ffd43b";
+      ctx.beginPath();
+      ctx.arc(w * 0.32, h * 0.5, 92, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#8da9c4";
+      ctx.beginPath();
+      ctx.arc(w * 0.68, h * 0.5, 86, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#24191e";
+      ctx.beginPath();
+      ctx.arc(w * 0.75, h * 0.44, 72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#e05248";
+      ctx.lineWidth = 22;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, h * 0.86);
+      ctx.lineTo(w * 0.86, h * 0.14);
+      ctx.stroke();
+    });
+    dayNight.position.set(0, 4.35, -6.28);
+    group.add(dayNight);
+
+    // Heavy pleated blackout curtains (slightly wider center gap so glyph reads clearly)
+    [-1.75, -1.18, 1.18, 1.75].forEach((x, idx) => {
+      const drape = createCelMesh(
+        new THREE.CylinderGeometry(0.38, 0.46, 6.8, 10),
+        idx % 2 === 0 ? 0x8f2d32 : 0x732127,
+        gradientMap,
+        1.03
+      );
+      drape.position.set(x, 3.4, -5.9);
+      group.add(drape);
+    });
+
+    // Curtain rod
+    const rod = createCelMesh(new THREE.CylinderGeometry(0.08, 0.08, 5.2, 10), 0xe6b54a, gradientMap, 1.06);
+    rod.rotation.z = Math.PI / 2;
+    rod.position.set(0, 6.8, -5.75);
+    group.add(rod);
+
+    // Warm wall sconces on either side
+    [-2.8, 2.8].forEach((x) => {
+      const sconce = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffe49e })
+      );
+      sconce.position.set(x, 3.6, -6.2);
+      group.add(sconce);
+    });
+  } else if (name === "casino_lounge") {
+    bgHex = 0x422a22;
+    fogHex = 0x4f3228;
+
+    const floor = createCelMesh(new THREE.BoxGeometry(20, 0.4, 20), 0x6b3e30, gradientMap, 1.005);
+    floor.position.set(0, -0.2, -3);
+    group.add(floor);
+    const wall = createCelMesh(new THREE.BoxGeometry(20, 12, 0.5), 0x7a4839, gradientMap, 1.005);
+    wall.position.set(0, 5.8, -6.8);
+    group.add(wall);
+
+    // Warm round lounge bar table in midground-right
+    const tableTop = createCelMesh(new THREE.CylinderGeometry(1.1, 1.1, 0.16, 20), 0x47251e, gradientMap, 1.04);
+    tableTop.position.set(1.35, 1.45, -1.6);
+    group.add(tableTop);
+    const tableLeg = createCelMesh(new THREE.CylinderGeometry(0.11, 0.18, 1.45, 12), 0xd9a152, gradientMap, 1.06);
+    tableLeg.position.set(1.35, 0.72, -1.6);
+    group.add(tableLeg);
+
+    // Stylized cel-shaded cocktail glass ("FREE DRINKS")
+    const glassStem = createCelMesh(new THREE.CylinderGeometry(0.035, 0.045, 0.42, 10), 0xf5efe6, gradientMap, 1.08);
+    glassStem.position.set(1.15, 1.74, -1.45);
+    group.add(glassStem);
+    const glassBowl = createCelMesh(new THREE.ConeGeometry(0.28, 0.34, 16), 0xffb347, gradientMap, 1.06);
+    glassBowl.rotation.x = Math.PI;
+    glassBowl.position.set(1.15, 2.02, -1.45);
+    group.add(glassBowl);
+    const cherry = createCelMesh(new THREE.SphereGeometry(0.075, 10, 10), 0xe0423f, gradientMap, 1.1);
+    cherry.position.set(1.22, 2.2, -1.42);
+    group.add(cherry);
+
+    // Soft blurred warm bottles with necks & caps on glowing bar shelf
+    const shelf = createCelMesh(new THREE.BoxGeometry(5.6, 0.2, 0.9), 0x4a2920, gradientMap, 1.025);
+    shelf.position.set(0, 2.8, -5.8);
+    group.add(shelf);
+    const bottleCols = [0xd65a4f, 0x5c9e76, 0xf2b94e, 0x4d82a8, 0xe07a5f];
+    for (let i = 0; i < 5; i++) {
+      const bx = -1.75 + i * 0.88;
+      const bh = 0.82 + (i % 2) * 0.22;
+      const body = createCelMesh(
+        new THREE.CylinderGeometry(0.19, 0.21, bh, 12),
+        bottleCols[i],
+        gradientMap,
+        1.05
+      );
+      body.position.set(bx, 2.9 + bh / 2, -5.7);
+      group.add(body);
+      const neck = createCelMesh(
+        new THREE.CylinderGeometry(0.075, 0.1, 0.38, 10),
+        bottleCols[i],
+        gradientMap,
+        1.06
+      );
+      neck.position.set(bx, 2.9 + bh + 0.18, -5.7);
+      group.add(neck);
+      const cap = createCelMesh(
+        new THREE.CylinderGeometry(0.085, 0.085, 0.09, 10),
+        0x261d1a,
+        gradientMap,
+        1.08
+      );
+      cap.position.set(bx, 2.9 + bh + 0.4, -5.7);
+      group.add(cap);
+    }
+    const barGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.2, 2.4),
+      new THREE.MeshBasicMaterial({ color: 0xffd27d, transparent: true, opacity: 0.26 })
+    );
+    barGlow.position.set(0, 3.8, -6.45);
+    group.add(barGlow);
+  } else if (name === "casino_maze") {
+    bgHex = 0x2c1b1d;
+    fogHex = 0x3b2223;
+
+    const floor = createCelMesh(new THREE.BoxGeometry(26, 0.4, 28), 0x7d2c28, gradientMap, 1.005);
+    floor.position.set(0, -0.2, -5);
+    group.add(floor);
+    const wall = createCelMesh(new THREE.BoxGeometry(26, 12, 0.5), 0x3d2224, gradientMap, 1.005);
+    wall.position.set(0, 5.8, -11.5);
+    group.add(wall);
+
+    // Narrow zigzagging slot-machine maze corridor!
+    group.add(createSlotMachine(gradientMap, 0xd65a4f, 0xffd43b, -1.9, -2.5, 0.35));
+    group.add(createSlotMachine(gradientMap, 0x3f7a8c, 0xffd43b, 2.0, -3.4, -0.45));
+    group.add(createSlotMachine(gradientMap, 0xe89c3c, 0xffe49e, -1.45, -5.4, 0.72));
+    group.add(createSlotMachine(gradientMap, 0xc44b62, 0xffd43b, 1.55, -6.6, -0.68));
+    group.add(createSlotMachine(gradientMap, 0xd65a4f, 0xffe49e, -2.3, -8.3, 0.2));
+    group.add(createSlotMachine(gradientMap, 0x3f7a8c, 0xffd43b, 2.2, -8.7, -0.25));
+
+    // Distant glowing red EXIT sign centered deep in the maze
+    const exitSign = createSignMesh(1.9, 0.82, (ctx, w, h) => {
+      ctx.fillStyle = "#b82424";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#1a1614";
+      ctx.lineWidth = 16;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.fillStyle = "#fff5e6";
+      ctx.font = "900 132px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("EXIT", w / 2, h / 2 + 8);
+    });
+    exitSign.position.set(0, 4.45, -9.8);
+    group.add(exitSign);
+    const exitHalo = new THREE.Mesh(
+      new THREE.CircleGeometry(1.3, 24),
+      new THREE.MeshBasicMaterial({ color: 0xff5e4d, transparent: true, opacity: 0.26 })
+    );
+    exitHalo.position.set(0, 4.45, -9.9);
+    group.add(exitHalo);
+  } else if (name === "sunset_street") {
     bgHex = 0xf2a679;
     fogHex = 0xe99870;
 
@@ -485,8 +893,8 @@ class ReelRuntime {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bokehPass = new BokehPass(this.scene, this.camera, {
       focus: 6.0,
-      aperture: 0.00028,
-      maxblur: 0.006,
+      aperture: 0.00034,
+      maxblur: 0.011,
     });
     this.composer.addPass(this.bokehPass);
     this.composer.addPass(new OutputPass());
