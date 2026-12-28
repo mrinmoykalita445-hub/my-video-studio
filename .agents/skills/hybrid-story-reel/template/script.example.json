@@ -1,126 +1,144 @@
 {
   "meta": {
-    "title": "Hybrid Story Reel Example",
+    "title": "Why Casinos Have No Clocks or Windows (3D Cel-Shaded Explainer)",
     "width": 1080,
     "height": 1920,
     "fps": 30,
     "maxDuration": 60,
-    "duration": 12.0,
+    "duration": 36.78,
     "dof": true,
-    "bgmDuckDb": -18,
+    "bgmDuckDb": -18.0,
     "fadeOut": 2.0
   },
   "scenes": [
     {
-      "id": "hook",
+      "id": "hook_no_clocks",
       "start": 0.0,
-      "end": 3.0,
-      "environment": "warm_studio",
-      "character": {
-        "id": "hero",
-        "expression": "surprised",
-        "shirtColor": "#2E6F95",
-        "accentColor": "#FFD43B",
-        "position": [0, 0, 0]
-      },
-      "camera": {
-        "move": "push_in",
-        "ease": "inOut",
-        "from": [0.0, 1.85, 6.8],
-        "to": [0.0, 1.95, 5.2],
-        "target": [0, 1.6, 0]
-      },
+      "end": 3.8,
+      "environment": "casino_lobby",
+      "character": { "id": "host", "expression": "curious", "shirtColor": "#3B7B99", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "push_in", "ease": "inOut", "from": [0.0, 2.15, 7.2], "to": [0.0, 2.05, 5.6], "target": [0, 1.85, -0.4] },
+      "sfx": "none"
+    },
+    {
+      "id": "its_a_trap",
+      "start": 3.8,
+      "end": 6.8,
+      "environment": "velvet_hall",
+      "character": { "id": "host", "expression": "focused", "shirtColor": "#D95C4F", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "cutaway", "ease": "inOut", "radiusFrom": 6.7, "radiusTo": 5.4, "angleFromDeg": -16, "angleToDeg": 12, "heightFrom": 2.1, "heightTo": 1.9, "target": [0, 1.65, 0] },
       "sfx": "whoosh"
     },
     {
-      "id": "setup",
-      "start": 3.0,
-      "end": 6.0,
-      "environment": "cozy_desk",
-      "character": {
-        "id": "hero",
-        "expression": "focused",
-        "shirtColor": "#2E6F95",
-        "accentColor": "#FFD43B",
-        "position": [0, 0, 0]
-      },
-      "camera": {
-        "move": "truck",
-        "ease": "inOut",
-        "from": [-1.25, 1.9, 6.1],
-        "to": [1.15, 1.9, 6.1],
-        "target": [0, 1.55, 0]
-      },
+      "id": "lose_track",
+      "start": 6.8,
+      "end": 10.8,
+      "environment": "casino_floor",
+      "character": { "id": "host", "expression": "worried", "shirtColor": "#3B7B99", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "truck", "ease": "inOut", "from": [-1.45, 2.0, 6.2], "to": [1.35, 2.0, 6.1], "target": [0, 1.55, -0.4] },
       "sfx": "whoosh"
     },
     {
-      "id": "turn",
-      "start": 6.0,
-      "end": 9.0,
-      "environment": "sunset_street",
-      "character": {
-        "id": "hero",
-        "expression": "worried",
-        "shirtColor": "#D65A4F",
-        "accentColor": "#FFD43B",
-        "position": [0, 0, 0]
-      },
-      "camera": {
-        "move": "orbit",
-        "ease": "inOut",
-        "radius": 6.0,
-        "height": 1.95,
-        "angleFromDeg": -20,
-        "angleToDeg": 20,
-        "target": [0, 1.55, 0]
-      },
+      "id": "day_or_night",
+      "start": 10.8,
+      "end": 14.85,
+      "environment": "blackout_window",
+      "character": { "id": "host", "expression": "surprised", "shirtColor": "#3B7B99", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "pedestal", "ease": "inOut", "from": [0.0, 1.4, 6.4], "to": [0.0, 2.35, 6.0], "targetFrom": [0, 1.35, -0.4], "targetTo": [0, 2.05, -0.6] },
       "sfx": "whoosh"
     },
     {
-      "id": "payoff",
-      "start": 9.0,
-      "end": 12.0,
-      "environment": "warm_studio",
-      "character": {
-        "id": "hero",
-        "expression": "happy",
-        "shirtColor": "#2E6F95",
-        "accentColor": "#FFD43B",
-        "position": [0, 0, 0]
-      },
-      "camera": {
-        "move": "pull_out",
-        "ease": "out",
-        "from": [0.0, 2.0, 4.9],
-        "to": [0.0, 2.15, 7.4],
-        "target": [0, 1.5, 0]
-      },
+      "id": "stays_the_same",
+      "start": 14.85,
+      "end": 18.4,
+      "environment": "casino_lobby",
+      "character": { "id": "host", "expression": "neutral", "shirtColor": "#3B7B99", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "push_in", "ease": "inOut", "from": [0.0, 2.05, 6.4], "to": [0.0, 2.05, 5.75], "target": [0, 1.75, -0.3] },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "free_drinks",
+      "start": 18.4,
+      "end": 21.05,
+      "environment": "casino_lounge",
+      "character": { "id": "host", "expression": "happy", "shirtColor": "#459C72", "accentColor": "#FFD43B", "position": [-0.38, 0, 0] },
+      "camera": { "move": "cutaway", "ease": "inOut", "radiusFrom": 6.4, "radiusTo": 5.3, "angleFromDeg": -10, "angleToDeg": 14, "heightFrom": 2.05, "heightTo": 1.9, "target": [0.22, 1.55, -0.45] },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "tired_brain",
+      "start": 21.05,
+      "end": 24.6,
+      "environment": "velvet_hall",
+      "character": { "id": "host", "expression": "worried", "shirtColor": "#C7566C", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "dolly_zoom", "ease": "inOut", "from": [0.0, 1.95, 5.8], "to": [0.0, 1.95, 5.8], "fovFrom": 36, "fovTo": 50, "target": [0, 1.6, 0] },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "maze_exit",
+      "start": 24.6,
+      "end": 28.05,
+      "environment": "casino_maze",
+      "character": { "id": "host", "expression": "curious", "shirtColor": "#3B7B99", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "orbit", "ease": "inOut", "radius": 6.5, "heightFrom": 2.15, "heightTo": 2.45, "angleFromDeg": -14, "angleToDeg": 14, "target": [0, 1.65, -1.2] },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "hundreds_machines",
+      "start": 28.05,
+      "end": 31.15,
+      "environment": "casino_floor",
+      "character": { "id": "host", "expression": "worried", "shirtColor": "#D95C4F", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "truck", "ease": "inOut", "from": [1.35, 2.05, 6.2], "to": [-1.25, 1.95, 5.8], "target": [0, 1.55, -0.4] },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "not_gambling",
+      "start": 31.15,
+      "end": 34.1,
+      "environment": "velvet_hall",
+      "character": { "id": "host", "expression": "focused", "shirtColor": "#3B7B99", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "push_in", "ease": "inOut", "from": [0.0, 2.0, 6.5], "to": [0.0, 1.95, 5.1], "target": [0, 1.65, 0] },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "forget_home",
+      "start": 34.1,
+      "end": 36.78,
+      "environment": "casino_lobby",
+      "character": { "id": "host", "expression": "neutral", "shirtColor": "#3B7B99", "accentColor": "#FFD43B", "position": [0, 0, 0] },
+      "camera": { "move": "pull_out", "ease": "inOut", "from": [0.0, 1.98, 5.15], "to": [0.0, 2.35, 7.6], "target": [0, 1.65, -0.3] },
       "sfx": "whoosh"
     }
   ],
-  "captions": [
-    { "word": "Nobody", "start": 0.1, "end": 0.55 },
-    { "word": "tells", "start": 0.56, "end": 0.9 },
-    { "word": "you", "start": 0.91, "end": 1.2 },
-    { "word": "this", "start": 1.25, "end": 1.65, "emphasis": true },
-    { "word": "one", "start": 1.66, "end": 2.0 },
-    { "word": "secret.", "start": 2.01, "end": 2.7, "emphasis": true },
-    { "word": "Flat", "start": 3.1, "end": 3.55 },
-    { "word": "2D", "start": 3.56, "end": 4.0, "emphasis": true },
-    { "word": "characters", "start": 4.01, "end": 4.65 },
-    { "word": "pop", "start": 4.7, "end": 5.15, "emphasis": true },
-    { "word": "in", "start": 5.16, "end": 5.38 },
-    { "word": "3D.", "start": 5.39, "end": 5.85, "emphasis": true },
-    { "word": "Cut", "start": 6.1, "end": 6.5 },
-    { "word": "every", "start": 6.51, "end": 6.95 },
-    { "word": "three", "start": 6.96, "end": 7.45, "emphasis": true },
-    { "word": "seconds", "start": 7.46, "end": 8.0 },
-    { "word": "with", "start": 8.05, "end": 8.32 },
-    { "word": "intent.", "start": 8.33, "end": 8.85, "emphasis": true },
-    { "word": "Watch", "start": 9.1, "end": 9.55 },
-    { "word": "the", "start": 9.56, "end": 9.8 },
-    { "word": "story", "start": 9.81, "end": 10.35, "emphasis": true },
-    { "word": "come", "start": 10.4, "end": 10.8 },
-    { "word": "alive.", "start": 10.81, "end": 11.6, "emphasis": true }
+  "speakingRanges": [
+    { "start": 0.0, "end": 3.55 },
+    { "start": 4.1, "end": 5.3 },
+    { "start": 5.65, "end": 6.35 },
+    { "start": 7.0, "end": 8.35 },
+    { "start": 8.6, "end": 10.55 },
+    { "start": 11.05, "end": 12.7 },
+    { "start": 12.95, "end": 14.4 },
+    { "start": 15.2, "end": 16.4 },
+    { "start": 16.7, "end": 18.1 },
+    { "start": 18.7, "end": 20.75 },
+    { "start": 21.3, "end": 24.15 },
+    { "start": 25.0, "end": 25.65 },
+    { "start": 26.35, "end": 27.9 },
+    { "start": 28.2, "end": 30.7 },
+    { "start": 31.6, "end": 33.75 },
+    { "start": 34.4, "end": 36.78 }
+  ],
+  "sfxCues": [
+    { "kind": "pop", "time": 1.65 },
+    { "kind": "pop", "time": 5.95 },
+    { "kind": "pop", "time": 8.8 },
+    { "kind": "pop", "time": 13.7 },
+    { "kind": "pop", "time": 19.45 },
+    { "kind": "pop", "time": 21.85 },
+    { "kind": "pop", "time": 25.35 },
+    { "kind": "pop", "time": 28.85 },
+    { "kind": "pop", "time": 33.1 },
+    { "kind": "pop", "time": 35.8 }
   ]
 }

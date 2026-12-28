@@ -153,8 +153,15 @@ def collect_sfx_events(script: dict[str, Any], duration: float) -> list[tuple[st
         t = float(scene.get("start", 0.0))
         if idx > 0 and 0.0 < t < duration - 0.1 and scene.get("sfx", "whoosh") == "whoosh":
             events.append(("whoosh", t))
-    # Pop on emphasis words (throttled to >= 0.45 s apart so it stays subtle)
+    # Pop on explicit sfxCues (caption-free mode) or emphasis entries in legacy captions[]
     last_pop = -10.0
+    for cue in script.get("sfxCues", []):
+        kind = cue.get("kind", "pop")
+        t = float(cue.get("time", cue.get("start", 0.0)))
+        if 0.0 <= t < duration - 0.08 and (kind != "pop" or (t - last_pop) >= 0.45):
+            events.append((kind, t))
+            if kind == "pop":
+                last_pop = t
     for cap in script.get("captions", []):
         if cap.get("emphasis"):
             t = float(cap.get("start", 0.0))
@@ -248,6 +255,70 @@ def start_static_server(directory: Path) -> tuple[socketserver.TCPServer, int]:
     return server, port
 
 
+def launch_args(use_gpu: bool) -> list[str]:
+    if use_gpu:
+        return [
+            "--use-gl=angle",
+            "--use-angle=egl",
+            "--enable-webgl",
+            "--ignore-gpu-blocklist",
+            "--disable-gpu-vsync",
+        ]
+    return [
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist",
+        "--disable-gpu-vsync",
+    ]
+
+
+def capture_preview_stills(
+    serve_dir: Path,
+    script: dict[str, Any],
+    preview_dir: Path,
+    times: list[float],
+    width: int,
+    height: int,
+    use_gpu: bool = False,
+) -> list[Path]:
+    from playwright.sync_api import sync_playwright
+
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    server, port = start_static_server(serve_dir)
+    url = f"http://127.0.0.1:{port}/index.html"
+    saved: list[Path] = []
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=launch_args(use_gpu))
+            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+            errors: list[str] = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on(
+                "console",
+                lambda m: errors.append(f"CONSOLE {m.type}: {m.text}") if m.type == "error" else None,
+            )
+            page.add_init_script("window.__MANUAL_INIT__ = true;")
+            page.goto(url, wait_until="networkidle", timeout=60000)
+            page.evaluate("async (cfg) => { await window.__initReel(cfg); }", script)
+            page.wait_for_function("() => window.__reelReady === true", timeout=30000)
+
+            for idx, t in enumerate(times, 1):
+                page.evaluate("(ts) => window.__setFrame(ts)", t)
+                out = preview_dir / f"preview_{idx:02d}.png"
+                page.screenshot(path=str(out), timeout=30000)
+                saved.append(out)
+                print(f"[hybrid-story-reel] Preview {out.name} @ t={t:.2f}s")
+
+            browser.close()
+            if errors:
+                raise RuntimeError("Browser errors during preview capture:\n" + "\n".join(errors))
+    finally:
+        server.shutdown()
+        server.server_close()
+    return saved
+
+
 def capture_frames(
     serve_dir: Path,
     script: dict[str, Any],
@@ -256,6 +327,7 @@ def capture_frames(
     height: int,
     fps: int,
     duration: float,
+    use_gpu: bool = False,
 ) -> int:
     try:
         from playwright.sync_api import sync_playwright
@@ -271,15 +343,7 @@ def capture_frames(
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(
-                headless=True,
-                args=[
-                    "--use-gl=angle",
-                    "--use-angle=swiftshader",
-                    "--enable-unsafe-swiftshader",
-                    "--ignore-gpu-blocklist",
-                ],
-            )
+            browser = p.chromium.launch(headless=True, args=launch_args(use_gpu))
             page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
             page.add_init_script("window.__MANUAL_INIT__ = true;")
             page.goto(url, wait_until="networkidle", timeout=60000)
@@ -302,9 +366,9 @@ def capture_frames(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Render a 1080x1920 2.5D hybrid story Reel (output.mp4)."
+        description="Render a 1080x1920 caption-free 3D cel-shaded explainer Reel (output.mp4)."
     )
-    parser.add_argument("--voiceover", required=True, help="Path to voiceover.mp3 or voiceover.wav")
+    parser.add_argument("--voiceover", default=None, help="Path to voiceover.mp3 or voiceover.wav (required for full render)")
     parser.add_argument("--script", required=True, help="Path to script.json storyboard")
     parser.add_argument("--output", default="output.mp4", help="Output MP4 path (default: output.mp4)")
     parser.add_argument("--bgm", default=None, help="Optional background music track (.mp3 or .wav)")
@@ -313,10 +377,10 @@ def main() -> int:
     parser.add_argument("--fade-out", type=float, default=None, help="BGM end fade-out duration in seconds (default: 2.0)")
     parser.add_argument("--no-trim-silence", action="store_true", help="Keep leading/trailing silence in voiceover")
     parser.add_argument("--no-sfx", action="store_true", help="Disable whoosh and pop SFX cues")
+    parser.add_argument("--gpu", action="store_true", help="Use hardware EGL WebGL (recommended on Google Colab T4 GPU)")
+    parser.add_argument("--preview-times", default=None, help="Comma-separated timestamps in seconds to render still previews only (e.g. 1.2,19.4,26.8)")
+    parser.add_argument("--preview-dir", default=".", help="Directory for preview_01.png, preview_02.png, ...")
     args = parser.parse_args()
-
-    require_binary("ffmpeg")
-    require_binary("ffprobe")
 
     script_path = Path(args.script).resolve()
     if not script_path.exists():
@@ -327,10 +391,39 @@ def main() -> int:
     width = int(meta.get("width", DEFAULT_WIDTH))
     height = int(meta.get("height", DEFAULT_HEIGHT))
     fps = int(meta.get("fps", DEFAULT_FPS))
+
+    assets_dir = Path(args.assets_dir).resolve()
+
+    # Fast still-preview mode (does not run FFmpeg or full video render)
+    if args.preview_times:
+        times = [float(x.strip()) for x in args.preview_times.split(",") if x.strip()]
+        with tempfile.TemporaryDirectory(prefix="hybrid_reel_preview_") as tmp:
+            serve_dir = Path(tmp) / "web"
+            serve_dir.mkdir()
+            for fname in ("index.html", "scene.js"):
+                shutil.copy2(TEMPLATE_DIR / fname, serve_dir / fname)
+            if assets_dir.exists():
+                shutil.copytree(assets_dir, serve_dir / "assets", dirs_exist_ok=True)
+            capture_preview_stills(
+                serve_dir=serve_dir,
+                script=script,
+                preview_dir=Path(args.preview_dir).resolve(),
+                times=times,
+                width=width,
+                height=height,
+                use_gpu=args.gpu,
+            )
+        return 0
+
+    if not args.voiceover:
+        raise ValueError("--voiceover is required when rendering full output.mp4")
+
+    require_binary("ffmpeg")
+    require_binary("ffprobe")
+
     bgm_duck_db = float(args.bgm_duck_db if args.bgm_duck_db is not None else meta.get("bgmDuckDb", -18.0))
     fade_out = float(args.fade_out if args.fade_out is not None else meta.get("fadeOut", 2.0))
 
-    assets_dir = Path(args.assets_dir).resolve()
     bgm_path: Path | None = None
     if args.bgm:
         bgm_path = Path(args.bgm).resolve()
@@ -390,8 +483,11 @@ def main() -> int:
         )
 
         # 4. Capture frames via headless Chromium (Playwright)
-        print("[hybrid-story-reel] Capturing frames via Playwright...")
-        total_frames = capture_frames(serve_dir, script, frames_dir, width, height, fps, duration)
+        mode_label = "GPU (EGL)" if args.gpu else "CPU (SwiftShader)"
+        print(f"[hybrid-story-reel] Capturing frames via Playwright [{mode_label}]...")
+        total_frames = capture_frames(
+            serve_dir, script, frames_dir, width, height, fps, duration, use_gpu=args.gpu
+        )
         print(f"[hybrid-story-reel] Captured {total_frames} frames.")
 
         # 5. Stitch frames + mixed audio into output.mp4

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-    <title>Hybrid Story Reel (1080x1920)</title>
+    <title>Cel-Shaded 3D Explainer Reel (1080x1920)</title>
     <style>
       * {
         box-sizing: border-box;
@@ -16,8 +16,7 @@
         width: 1080px;
         height: 1920px;
         overflow: hidden;
-        background: #231b16;
-        font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        background: #efe3d2;
       }
 
       #stage {
@@ -33,63 +32,16 @@
         height: 1920px;
       }
 
-      /* Subtle warm vignette so foreground character and captions pop */
+      /* Subtle warm editorial vignette — zero burned-in text or captions */
       #vignette {
         position: absolute;
         inset: 0;
         pointer-events: none;
         background: radial-gradient(
-          ellipse 78% 72% at 50% 42%,
-          rgba(255, 240, 214, 0) 50%,
-          rgba(24, 15, 10, 0.34) 100%
+          ellipse 84% 78% at 50% 46%,
+          rgba(255, 248, 236, 0) 56%,
+          rgba(42, 27, 20, 0.22) 100%
         );
-      }
-
-      /* Lower-middle safe zone (clears Reels/TikTok/Shorts bottom UI & top chrome) */
-      #captions-safe-zone {
-        position: absolute;
-        left: 72px;
-        right: 72px;
-        bottom: 24%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        pointer-events: none;
-        min-height: 180px;
-      }
-
-      #caption-line {
-        display: inline-flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: baseline;
-        gap: 0.34em;
-        font-size: 82px;
-        font-weight: 900;
-        line-height: 1.08;
-        letter-spacing: -0.02em;
-        text-transform: uppercase;
-        color: #ffffff;
-        -webkit-text-stroke: 6px #14110f;
-        paint-order: stroke fill;
-        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
-      }
-
-      .cap-word {
-        display: inline-block;
-        transition: none;
-        transform-origin: center bottom;
-      }
-
-      .cap-word.active {
-        color: #ffd43b;
-        transform: scale(1.08);
-        filter: drop-shadow(0 0 18px rgba(255, 212, 59, 0.35));
-      }
-
-      .cap-word.past {
-        color: #f6efe3;
       }
     </style>
 
@@ -105,9 +57,6 @@
   <body>
     <div id="stage">
       <div id="vignette"></div>
-      <div id="captions-safe-zone">
-        <div id="caption-line"></div>
-      </div>
     </div>
     <script type="module" src="./scene.js"></script>
   </body>
