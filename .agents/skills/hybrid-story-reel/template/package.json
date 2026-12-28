@@ -1,0 +1,9 @@
+{
+  "name": "hybrid-story-reel-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable 1080x1920 2.5D vertical Reel template using Three.js and shot-director camera moves.",
+  "dependencies": {
+    "three": "^0.175.0"
+  }
+}

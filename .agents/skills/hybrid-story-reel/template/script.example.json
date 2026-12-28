@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "title": "Hybrid Story Reel Example",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "maxDuration": 60,
+    "duration": 12.0,
+    "dof": true,
+    "bgmDuckDb": -18,
+    "fadeOut": 2.0
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "end": 3.0,
+      "environment": "warm_studio",
+      "character": {
+        "id": "hero",
+        "expression": "surprised",
+        "shirtColor": "#2E6F95",
+        "accentColor": "#FFD43B",
+        "position": [0, 0, 0]
+      },
+      "camera": {
+        "move": "push_in",
+        "ease": "inOut",
+        "from": [0.0, 1.85, 6.8],
+        "to": [0.0, 1.95, 5.2],
+        "target": [0, 1.6, 0]
+      },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "setup",
+      "start": 3.0,
+      "end": 6.0,
+      "environment": "cozy_desk",
+      "character": {
+        "id": "hero",
+        "expression": "focused",
+        "shirtColor": "#2E6F95",
+        "accentColor": "#FFD43B",
+        "position": [0, 0, 0]
+      },
+      "camera": {
+        "move": "truck",
+        "ease": "inOut",
+        "from": [-1.25, 1.9, 6.1],
+        "to": [1.15, 1.9, 6.1],
+        "target": [0, 1.55, 0]
+      },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "turn",
+      "start": 6.0,
+      "end": 9.0,
+      "environment": "sunset_street",
+      "character": {
+        "id": "hero",
+        "expression": "worried",
+        "shirtColor": "#D65A4F",
+        "accentColor": "#FFD43B",
+        "position": [0, 0, 0]
+      },
+      "camera": {
+        "move": "orbit",
+        "ease": "inOut",
+        "radius": 6.0,
+        "height": 1.95,
+        "angleFromDeg": -20,
+        "angleToDeg": 20,
+        "target": [0, 1.55, 0]
+      },
+      "sfx": "whoosh"
+    },
+    {
+      "id": "payoff",
+      "start": 9.0,
+      "end": 12.0,
+      "environment": "warm_studio",
+      "character": {
+        "id": "hero",
+        "expression": "happy",
+        "shirtColor": "#2E6F95",
+        "accentColor": "#FFD43B",
+        "position": [0, 0, 0]
+      },
+      "camera": {
+        "move": "pull_out",
+        "ease": "out",
+        "from": [0.0, 2.0, 4.9],
+        "to": [0.0, 2.15, 7.4],
+        "target": [0, 1.5, 0]
+      },
+      "sfx": "whoosh"
+    }
+  ],
+  "captions": [
+    { "word": "Nobody", "start": 0.1, "end": 0.55 },
+    { "word": "tells", "start": 0.56, "end": 0.9 },
+    { "word": "you", "start": 0.91, "end": 1.2 },
+    { "word": "this", "start": 1.25, "end": 1.65, "emphasis": true },
+    { "word": "one", "start": 1.66, "end": 2.0 },
+    { "word": "secret.", "start": 2.01, "end": 2.7, "emphasis": true },
+    { "word": "Flat", "start": 3.1, "end": 3.55 },
+    { "word": "2D", "start": 3.56, "end": 4.0, "emphasis": true },
+    { "word": "characters", "start": 4.01, "end": 4.65 },
+    { "word": "pop", "start": 4.7, "end": 5.15, "emphasis": true },
+    { "word": "in", "start": 5.16, "end": 5.38 },
+    { "word": "3D.", "start": 5.39, "end": 5.85, "emphasis": true },
+    { "word": "Cut", "start": 6.1, "end": 6.5 },
+    { "word": "every", "start": 6.51, "end": 6.95 },
+    { "word": "three", "start": 6.96, "end": 7.45, "emphasis": true },
+    { "word": "seconds", "start": 7.46, "end": 8.0 },
+    { "word": "with", "start": 8.05, "end": 8.32 },
+    { "word": "intent.", "start": 8.33, "end": 8.85, "emphasis": true },
+    { "word": "Watch", "start": 9.1, "end": 9.55 },
+    { "word": "the", "start": 9.56, "end": 9.8 },
+    { "word": "story", "start": 9.81, "end": 10.35, "emphasis": true },
+    { "word": "come", "start": 10.4, "end": 10.8 },
+    { "word": "alive.", "start": 10.81, "end": 11.6, "emphasis": true }
+  ]
+}
